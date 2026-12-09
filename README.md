@@ -1,10 +1,12 @@
 # PPSSPP WebAssembly (`v1.20.4-5653-gcac5340fd5`)
 
-Browser port of **PPSSPP** compiled to WebAssembly with Emscripten (`-pthread`, SIMD128, WebGL 2, SDL3), paired with a custom web frontend, persistent browser Memory Stick storage (`OPFS` with IndexedDB fallback), three-mode game importing, and crash/freeze recovery controls.
+Browser port of **PPSSPP** compiled to WebAssembly with Emscripten (`-pthread`, SIMD128, WebGL 2, SDL3), running in a **fullscreen PPSSPP viewport** with all emulator controls (`XMB`, `Hard Reset`, `Import`, `Library`, `Memory Stick`, save states, virtual pad, and status telemetry) integrated into a collapsible, horizontally scrolling PPSSPP-styled bottom dock.
 
-**Live GitHub Pages site:** https://lucas222111.github.io/ppsspp-wasm/
+**Live GitHub Pages site:** https://lucas222111.github.io/ppsspp-wasm-2/
 
 ## Features
+
+- **Fullscreen Integrated PPSSPP Viewport**: Launches directly into a full-window PPSSPP view (`100vw × 100dvh`) with no surrounding webpage chrome. All web controls live inside a dark-navy glass bottom dock styled after PPSSPP `v1.20.4`, featuring a pinned **Hide** / **Show** toggle and a horizontally scrollable action bar (`XMB`, `Hard Reset`, `+ Import`, `Library`, `Import Files`, `Memory Stick`, `Pause`, `Reset`, `Menu`, save state slots, `Touch Pad`, `Sync Saves`, `Screenshot`, `Fullscreen`, and `Controls`).
 
 - **Real PSP Emulation in WebAssembly**: Runs `PPSSPPSDL` compiled to WebAssembly (`PPSSPPSDL.js`, `PPSSPPSDL.wasm`, `PPSSPPSDL.data`) with WebGL 2 rendering, audio output, save states, and preloaded `assets/`.
 - **GitHub Pages `SharedArrayBuffer` Support**: Includes [`web/coi-serviceworker.js`](web/coi-serviceworker.js) so static hosts without custom HTTP headers still provide `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` required by WebAssembly pthreads.

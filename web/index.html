@@ -8,72 +8,7 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">PSP</div>
-      <div class="brand-text">
-        <h1>PPSSPP Web</h1>
-        <p class="subtitle">v1.20.4-5653 · WebAssembly + WebGL 2</p>
-      </div>
-    </div>
-
-    <div class="runtime-badges" aria-live="polite">
-      <span id="isolation-badge" class="badge badge-neutral">Checking isolation…</span>
-      <span id="status-badge" class="badge badge-neutral">Booting WASM…</span>
-      <span id="fps-badge" class="badge badge-mono" hidden>0 FPS</span>
-    </div>
-
-    <div class="header-actions">
-      <button type="button" id="open-import-btn" class="btn btn-primary" command="show-modal" commandfor="import-dialog">
-        Import Games / Files
-      </button>
-      <button type="button" id="toggle-library-btn" class="btn" aria-expanded="false" aria-controls="library-drawer">
-        Library (<span id="library-count">0</span>)
-      </button>
-      <button type="button" id="open-memstick-btn" class="btn" command="show-modal" commandfor="memstick-dialog">
-        Memory Stick
-      </button>
-      <button type="button" id="open-controls-btn" class="btn" command="show-modal" commandfor="controls-dialog">
-        Controls
-      </button>
-    </div>
-  </header>
-
-  <main class="workspace" id="main-workspace">
-    <section class="stage-section" aria-label="Emulator display">
-      <div class="toolbar-wrap">
-        <div class="emulator-toolbar" id="emulator-toolbar" role="toolbar" aria-label="Emulator controls" aria-controls="canvas">
-          <div class="toolbar-group" role="group" aria-label="Playback">
-            <button type="button" id="btn-pause" class="tool-btn" aria-pressed="false" tabindex="0">Pause</button>
-            <button type="button" id="btn-reset" class="tool-btn" tabindex="-1">Reset</button>
-            <button type="button" id="btn-hard-reset" class="tool-btn tool-btn-warn" tabindex="-1" title="Reboot the WASM core even if a game crashed or froze">Hard Reset</button>
-            <button type="button" id="btn-stop" class="tool-btn" tabindex="-1">Menu</button>
-            <button type="button" id="btn-xmb" class="tool-btn" tabindex="-1" title="Launch PSP System Menu (XMB)">XMB</button>
-          </div>
-          <div class="toolbar-sep" role="separator" aria-orientation="vertical"></div>
-          <div class="toolbar-group" role="group" aria-label="Save states">
-            <label for="slot-select" class="sr-only">Save state slot</label>
-            <select id="slot-select" class="tool-select" tabindex="-1" aria-label="Save state slot">
-              <option value="0">Slot 1</option>
-              <option value="1">Slot 2</option>
-              <option value="2">Slot 3</option>
-              <option value="3">Slot 4</option>
-              <option value="4">Slot 5</option>
-            </select>
-            <button type="button" id="btn-save-state" class="tool-btn" tabindex="-1">Save</button>
-            <button type="button" id="btn-load-state" class="tool-btn" tabindex="-1">Load</button>
-          </div>
-          <div class="toolbar-sep" role="separator" aria-orientation="vertical"></div>
-          <div class="toolbar-group" role="group" aria-label="Display and audio">
-            <button type="button" id="btn-touch-pad" class="tool-btn" aria-pressed="false" tabindex="-1">Virtual Pad</button>
-            <button type="button" id="btn-screenshot" class="tool-btn" tabindex="-1">Screenshot</button>
-            <button type="button" id="btn-sync-memstick" class="tool-btn" tabindex="-1">Sync Saves</button>
-            <button type="button" id="btn-fullscreen" class="tool-btn" aria-pressed="false" tabindex="-1">Fullscreen</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="stage-container" id="stage-container">
+  <main class="stage-container" id="stage-container">
         <canvas id="canvas" tabindex="0" width="960" height="544" aria-label="PPSSPP emulator canvas"></canvas>
 
         <div id="crash-banner" class="crash-banner" role="alert" hidden>
@@ -132,52 +67,82 @@
             </div>
           </div>
         </div>
+
+      <button type="button" id="btn-show-dock" class="dock-restore-btn" hidden aria-expanded="false" aria-controls="ppsspp-dock" title="Show PPSSPP web controls bar">
+        Show
+      </button>
+
+      <div class="ppsspp-dock" id="ppsspp-dock" aria-label="PPSSPP integrated controls">
+        <progress id="transfer-progress" class="dock-progress" value="0" max="100" hidden aria-label="File import progress"></progress>
+        <div class="dock-row">
+          <button type="button" id="btn-hide-dock" class="dock-hide-btn" aria-expanded="true" aria-controls="ppsspp-dock" title="Hide bottom controls bar">
+            Hide
+          </button>
+
+          <div class="dock-scroller-wrap" id="dock-scroller-wrap">
+            <div class="emulator-toolbar dock-scroller" id="emulator-toolbar" role="toolbar" aria-label="Emulator controls" aria-controls="canvas">
+              <div class="toolbar-group" role="group" aria-label="System and recovery">
+                <button type="button" id="btn-xmb" class="tool-btn tool-btn-xmb" tabindex="0" title="Launch PSP System Menu (XMB)">XMB</button>
+                <button type="button" id="btn-hard-reset" class="tool-btn tool-btn-warn" tabindex="-1" title="Reboot the WASM core even if a game crashed or froze">Hard Reset</button>
+                <button type="button" id="quick-import-game-btn" class="tool-btn tool-btn-accent" tabindex="-1">+ Import</button>
+                <button type="button" id="toggle-library-btn" class="tool-btn" tabindex="-1" aria-expanded="false" aria-controls="library-drawer">Library (<span id="library-count">0</span>)</button>
+                <button type="button" id="quick-import-file-btn" class="tool-btn" tabindex="-1">Import Files</button>
+                <button type="button" id="open-memstick-btn" class="tool-btn" tabindex="-1" command="show-modal" commandfor="memstick-dialog">Memory Stick</button>
+              </div>
+              <div class="toolbar-sep" role="separator" aria-orientation="vertical"></div>
+              <div class="toolbar-group" role="group" aria-label="Playback">
+                <button type="button" id="btn-pause" class="tool-btn" aria-pressed="false" tabindex="-1">Pause</button>
+                <button type="button" id="btn-reset" class="tool-btn" tabindex="-1">Reset</button>
+                <button type="button" id="btn-stop" class="tool-btn" tabindex="-1">Menu</button>
+              </div>
+              <div class="toolbar-sep" role="separator" aria-orientation="vertical"></div>
+              <div class="toolbar-group" role="group" aria-label="Save states">
+                <label for="slot-select" class="sr-only">Save state slot</label>
+                <select id="slot-select" class="tool-select" tabindex="-1" aria-label="Save state slot">
+                  <option value="0">Slot 1</option>
+                  <option value="1">Slot 2</option>
+                  <option value="2">Slot 3</option>
+                  <option value="3">Slot 4</option>
+                  <option value="4">Slot 5</option>
+                </select>
+                <button type="button" id="btn-save-state" class="tool-btn" tabindex="-1">Save</button>
+                <button type="button" id="btn-load-state" class="tool-btn" tabindex="-1">Load</button>
+              </div>
+              <div class="toolbar-sep" role="separator" aria-orientation="vertical"></div>
+              <div class="toolbar-group" role="group" aria-label="Display and tools">
+                <button type="button" id="btn-touch-pad" class="tool-btn" aria-pressed="false" tabindex="-1">Touch Pad</button>
+                <button type="button" id="btn-sync-memstick" class="tool-btn" tabindex="-1">Sync Saves</button>
+                <button type="button" id="btn-screenshot" class="tool-btn" tabindex="-1">Screenshot</button>
+                <button type="button" id="btn-fullscreen" class="tool-btn" aria-pressed="false" tabindex="-1">Fullscreen</button>
+                <button type="button" id="open-controls-btn" class="tool-btn" tabindex="-1" command="show-modal" commandfor="controls-dialog">Controls</button>
+              </div>
+              <div class="toolbar-sep" role="separator" aria-orientation="vertical"></div>
+              <div class="dock-telemetry">
+                <span id="active-game-label" class="dock-meta-text">PPSSPP Menu</span>
+                <span id="transfer-status" class="dock-meta-text" role="status">Ready</span>
+                <span id="isolation-badge" class="badge badge-neutral">Checking…</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dock-status-pinned" aria-live="polite">
+            <span id="fps-badge" class="badge badge-mono" hidden>0 FPS</span>
+            <span id="status-badge" class="badge badge-neutral">Booting…</span>
+          </div>
+        </div>
       </div>
 
-      <footer class="status-strip">
-        <div class="status-left">
-          <span id="active-game-label" class="status-game">No game running (PPSSPP Menu)</span>
-        </div>
-        <div class="status-right">
-          <span id="transfer-status" role="status" aria-live="polite">Ready</span>
-          <progress id="transfer-progress" class="styled-progress compact" value="0" max="100" hidden aria-label="File import progress"></progress>
-        </div>
-      </footer>
-    </section>
-
-    <aside class="quick-bar" aria-label="Quick import and games">
-      <div class="quick-bar-header">
-        <h2>Quick Library</h2>
-        <div class="quick-bar-actions">
-          <button type="button" id="quick-import-game-btn" class="btn btn-sm btn-primary">+ Add Game</button>
-          <button type="button" id="quick-import-file-btn" class="btn btn-sm">+ Add File</button>
-        </div>
-      </div>
-      <div id="quick-dropzone" class="quick-dropzone" tabindex="0" role="button" aria-label="Drop games or click to import">
-        <strong>Drop PSP ROMs or files here</strong>
-        <span>ISO, CSO, CHD, PBP, ELF, PRX, or save files</span>
-      </div>
-      <div id="samples-panel" class="samples-panel" hidden>
-        <div class="panel-subheader">
-          <h3>Bundled Test Homebrew</h3>
-        </div>
-        <ul id="samples-list" class="game-list"></ul>
-      </div>
-      <div class="panel-subheader">
-        <h3>Imported Games</h3>
-        <span id="storage-mode-label" class="muted-tag">OPFS</span>
-      </div>
-      <ul id="quick-game-list" class="game-list"></ul>
-    </aside>
-  </main>
-
-  <!-- Navigation Drawer for full library on mobile/desktop -->
+  <!-- Navigation Drawer for full library & samples inside fullscreen stage -->
   <dialog class="Drawer" id="library-drawer" aria-label="Game Library Drawer">
     <div class="Drawer-scroller">
       <nav class="Drawer-sheet" aria-label="Imported Games Library">
         <div class="drawer-head">
-          <h2>Game Library</h2>
+          <h2>Game Library <span id="storage-mode-label" class="muted-tag">OPFS</span></h2>
           <button type="button" id="drawer-close" class="btn btn-sm" autofocus>Close</button>
+        </div>
+        <div id="quick-dropzone" class="quick-dropzone" tabindex="0" role="button" aria-label="Drop games or click to import">
+          <strong>Drop PSP ROMs or files here</strong>
+          <span>ISO, CSO, CHD, PBP, ELF, PRX, or save files</span>
         </div>
         <search class="drawer-search">
           <label for="library-search" class="sr-only">Filter imported games</label>
@@ -186,6 +151,16 @@
         <div class="drawer-actions">
           <button type="button" id="drawer-import-btn" class="btn btn-primary btn-sm">Import Game(s)</button>
           <button type="button" id="drawer-import-folder-btn" class="btn btn-sm">Import Folder</button>
+          <button type="button" id="open-import-btn" class="btn btn-sm" command="show-modal" commandfor="import-dialog">Advanced</button>
+        </div>
+        <div id="samples-panel" class="samples-panel" hidden>
+          <div class="panel-subheader">
+            <h3>Bundled Test Homebrew</h3>
+          </div>
+          <ul id="samples-list" class="game-list"></ul>
+        </div>
+        <div class="panel-subheader">
+          <h3>Installed Games</h3>
         </div>
         <ul id="drawer-game-list" class="game-list drawer-list"></ul>
       </nav>
@@ -322,6 +297,7 @@
         <dt>V / Enter</dt><dd>SELECT</dd>
         <dt>Esc</dt><dd>PPSSPP Pause Menu</dd>
         <dt>I / J / K / L</dt><dd>Analog Stick</dd>
+        <dt>Tab / `</dt><dd>Fast-Forward / Speed Toggle</dd>
       </dl>
     </div>
   </dialog>
@@ -369,6 +345,7 @@
     </div>
     <input type="file" id="input-firmware" accept=".pbp" hidden>
   </dialog>
+  </main>
 
   <script src="./coi-serviceworker.js"></script>
   <script type="module" src="./app.js"></script>

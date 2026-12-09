@@ -91,6 +91,10 @@ const el = {
   analogNub: document.getElementById('analog-nub'),
   stageContainer: document.getElementById('stage-container'),
   emulatorToolbar: document.getElementById('emulator-toolbar'),
+  ppssppDock: document.getElementById('ppsspp-dock'),
+  dockScrollerWrap: document.getElementById('dock-scroller-wrap'),
+  btnHideDock: document.getElementById('btn-hide-dock'),
+  btnShowDock: document.getElementById('btn-show-dock'),
 };
 
 const state = {
@@ -221,8 +225,68 @@ function setupToolbarNavigation() {
       items[idx].tabIndex = -1;
       items[next].tabIndex = 0;
       items[next].focus();
+      items[next].scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
   });
+}
+
+function closeLibraryDrawerImmediate() {
+  if (el.libraryDrawer?.open) {
+    el.libraryDrawer.close();
+  }
+  el.toggleLibraryBtn?.setAttribute('aria-expanded', 'false');
+}
+
+function setupBottomDock(focusCanvas) {
+  const toolbar = el.emulatorToolbar;
+  const wrap = el.dockScrollerWrap;
+  const dock = el.ppssppDock;
+  const hideBtn = el.btnHideDock;
+  const showBtn = el.btnShowDock;
+  if (!dock || !toolbar || !hideBtn || !showBtn) return;
+
+  const setDockCollapsed = (collapsed) => {
+    dock.hidden = collapsed;
+    showBtn.hidden = !collapsed;
+    el.stageContainer.classList.toggle('dock-collapsed', collapsed);
+    hideBtn.setAttribute('aria-expanded', String(!collapsed));
+    showBtn.setAttribute('aria-expanded', String(!collapsed));
+    if (collapsed) {
+      focusCanvas();
+    }
+  };
+
+  hideBtn.addEventListener('click', () => setDockCollapsed(true));
+  showBtn.addEventListener('click', () => setDockCollapsed(false));
+
+  toolbar.addEventListener('wheel', (e) => {
+    if (toolbar.scrollWidth <= toolbar.clientWidth) return;
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault();
+      toolbar.scrollLeft += e.deltaY;
+    }
+  }, { passive: false });
+
+  if (wrap && !CSS.supports('animation-timeline: scroll()')) {
+    const first = toolbar.firstElementChild;
+    const last = toolbar.lastElementChild;
+    if (first && last && typeof IntersectionObserver === 'function') {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.target === first) {
+              wrap.dataset.hasPrev = String(entry.intersectionRatio < 0.99);
+            } else if (entry.target === last) {
+              wrap.dataset.hasNext = String(entry.intersectionRatio < 0.99);
+            }
+          }
+        },
+        { root: toolbar, threshold: 0.99 },
+      );
+      obs.observe(first);
+      obs.observe(last);
+    }
+  }
 }
 
 function setupDrawer() {
@@ -615,6 +679,7 @@ function renderGameLists() {
         xmbPlayBtn.textContent = 'In XMB';
         xmbPlayBtn.title = 'Mount disc in PSP System Menu (XMB)';
         xmbPlayBtn.addEventListener('click', () => {
+          closeLibraryDrawerImmediate();
           state.lastBootPath = game.fsPath;
           hideCrashBanner();
           ccallSafe('PPSSPP_LaunchXmb', 'number', ['string'], [game.fsPath]);
@@ -636,8 +701,8 @@ function renderGameLists() {
     listEl.replaceChildren(...nodes);
   };
 
-  renderInto(el.quickGameList, '');
-  renderInto(el.drawerGameList, query);
+  if (el.quickGameList) renderInto(el.quickGameList, '');
+  if (el.drawerGameList) renderInto(el.drawerGameList, query);
 }
 
 async function refreshStoredGamesList() {
@@ -665,6 +730,7 @@ async function bootGameFromLibrary(game) {
     logImport(`Mounting ${game.name}…`);
     await streamBlobToEmscriptenFS(FS, blob, game.fsPath, setTransferProgress);
   }
+  closeLibraryDrawerImmediate();
   hideCrashBanner();
   state.crashDismissedKey = '';
   state.lastBootPath = game.fsPath;
@@ -953,6 +1019,7 @@ async function launchBundledSample(sample) {
   await streamBlobToEmscriptenFS(FS, blob, fsPath, setTransferProgress);
   await saveBucketFile(BUCKETS.GAMES, sample.name, blob);
   await refreshStoredGamesList();
+  closeLibraryDrawerImmediate();
   hideCrashBanner();
   state.crashDismissedKey = '';
   state.lastBootPath = fsPath;
@@ -1138,6 +1205,7 @@ function startStatusPolling() {
         renderGameLists();
       }
       el.btnXmb.textContent = state.hasXmb ? `XMB ${state.xmbVersion || ''}`.trim() : 'XMB';
+      el.btnXmb.classList.toggle('xmb-ready', state.hasXmb);
 
       el.btnPause.setAttribute('aria-pressed', String(state.paused));
       el.btnPause.textContent = state.paused ? 'Resume' : 'Pause';
@@ -1378,10 +1446,10 @@ async function bootEmscriptenRuntime() {
 function wireEvents() {
   installDialogFallbacks();
   setupToolbarNavigation();
-  const { closeDrawer } = setupDrawer();
-  setupVirtualPad();
-
   const focusCanvas = () => el.canvas.focus({ preventScroll: true });
+  setupBottomDock(focusCanvas);
+  setupDrawer();
+  setupVirtualPad();
 
   el.canvas.addEventListener('click', focusCanvas);
   el.stageContainer.addEventListener('pointerdown', (e) => {
@@ -1437,13 +1505,14 @@ function wireEvents() {
     el.inputGames.click();
   });
   document.getElementById('quick-import-file-btn').addEventListener('click', () => el.importDialog.showModal());
+  document.getElementById('open-import-btn')?.addEventListener('click', closeLibraryDrawerImmediate);
   document.getElementById('drawer-import-btn').addEventListener('click', () => {
-    closeDrawer();
+    closeLibraryDrawerImmediate();
     pendingGamePickerPrompt = true;
     el.inputGames.click();
   });
   document.getElementById('drawer-import-folder-btn').addEventListener('click', () => {
-    closeDrawer();
+    closeLibraryDrawerImmediate();
     pendingGamePickerPrompt = true;
     el.inputFolder.click();
   });
