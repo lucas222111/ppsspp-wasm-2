@@ -1,12 +1,17 @@
 # PPSSPP WebAssembly (`v1.20.4-5653-gcac5340fd5`)
 
-Browser port of **PPSSPP** compiled to WebAssembly with Emscripten (`-pthread`, SIMD128, WebGL 2, SDL3), running in a **fullscreen PPSSPP viewport** with all emulator controls (`XMB`, `Hard Reset`, `Import`, `Library`, `Memory Stick`, save states, virtual pad, and status telemetry) integrated into a collapsible, horizontally scrolling PPSSPP-styled bottom dock.
+Browser port of **PPSSPP** compiled to WebAssembly with Emscripten (`-pthread`, SIMD128, WebGL 2, SDL3), running in a **fullscreen PPSSPP viewport** with all emulator controls integrated into an animated, collapsible, horizontally scrolling PPSSPP-styled bottom dock.
 
 **Live GitHub Pages site:** https://lucas222111.github.io/ppsspp-wasm-2/
 
+## What's New — The Animation Update!
+
+- **Up-Front Primary Actions & Tucked `More` Menu**: Keeps **+ Import**, **Library**, and **PSP Home (XMB)** right up front on the bottom bar, while tucking **Hard Reset**, **Sync Saves**, and **Update Logs** into an anchored **More** popover menu.
+- **Animated Bottom Control Dock**: Adds PSP XMB cyan ambient wave shimmer, a sliding bottom accent beam, button hover lift and sheen sweeps, tactile press feedback, smooth slide/fade **Hide** / **Show** transitions, and smooth top-layer modal/popover animations (respecting `prefers-reduced-motion`).
+
 ## Features
 
-- **Fullscreen Integrated PPSSPP Viewport**: Launches directly into a full-window PPSSPP view (`100vw × 100dvh`) with no surrounding webpage chrome. All web controls live inside a dark-navy glass bottom dock styled after PPSSPP `v1.20.4`, featuring a pinned **Hide** / **Show** toggle and a horizontally scrollable action bar (`XMB`, `Hard Reset`, `+ Import`, `Library`, `Import Files`, `Memory Stick`, `Pause`, `Reset`, `Menu`, save state slots, `Touch Pad`, `Sync Saves`, `Screenshot`, `Fullscreen`, and `Controls`).
+- **Fullscreen Integrated PPSSPP Viewport**: Launches directly into a full-window PPSSPP view (`100vw × 100dvh`) with no surrounding webpage chrome. All web controls live inside a dark-navy glass bottom dock styled after PPSSPP `v1.20.4`, featuring a pinned **Hide** / **Show** toggle, up-front essentials (**+ Import**, **Library**, **PSP Home (XMB)**, **More**), playback & save-state actions, display controls, and live FPS/status telemetry.
 
 - **Real PSP Emulation in WebAssembly**: Runs `PPSSPPSDL` compiled to WebAssembly (`PPSSPPSDL.js`, `PPSSPPSDL.wasm`, `PPSSPPSDL.data`) with WebGL 2 rendering, audio output, save states, and preloaded `assets/`.
 - **GitHub Pages `SharedArrayBuffer` Support**: Includes [`web/coi-serviceworker.js`](web/coi-serviceworker.js) so static hosts without custom HTTP headers still provide `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp` required by WebAssembly pthreads.

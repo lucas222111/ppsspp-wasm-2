@@ -37,7 +37,7 @@ body {
   overflow: hidden;
 }
 
-[hidden] {
+[hidden]:not(.ppsspp-dock, .dock-restore-btn) {
   display: none !important;
 }
 
@@ -52,8 +52,10 @@ body {
 
 /* Compact Status Badges */
 .badge {
+  position: relative;
   display: inline-flex;
   align-items: center;
+  gap: 0.32rem;
   padding-block: 0.16rem;
   padding-inline: 0.48rem;
   border-radius: 999px;
@@ -62,12 +64,28 @@ body {
   white-space: nowrap;
   border: 1px solid var(--border);
   background: var(--surface-2);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .badge-ok {
   border-color: rgb(52 211 153 / 0.45);
   color: var(--success);
   background: rgb(52 211 153 / 0.14);
+}
+
+.badge-ok::before {
+  content: "";
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .badge-ok::before {
+    animation: status-dot-pulse 2.2s ease-in-out infinite;
+  }
 }
 
 .badge-warn {
@@ -94,8 +112,14 @@ body {
 .btn,
 .tool-btn,
 .tool-select {
+  position: relative;
+  overflow: hidden;
   appearance: none;
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
   font: inherit;
   font-size: 0.78rem;
   font-weight: 600;
@@ -107,7 +131,11 @@ body {
   padding-inline: 0.62rem;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    box-shadow 0.18s ease,
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .btn {
@@ -119,7 +147,82 @@ body {
 .btn:hover,
 .tool-btn:hover {
   background: var(--surface-hover);
-  border-color: rgb(125 211 252 / 0.55);
+  border-color: rgb(125 211 252 / 0.65);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tool-btn::after,
+  .dock-hide-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 20%, rgb(255 255 255 / 0.18) 50%, transparent 80%);
+    transform: translateX(-140%);
+    transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .ppsspp-dock .tool-btn:hover,
+  .dock-hide-btn:hover,
+  .dock-restore-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 14px rgb(43 148 216 / 0.32);
+  }
+
+  .tool-btn:hover::after,
+  .tool-btn:focus-visible::after,
+  .dock-hide-btn:hover::after,
+  .dock-hide-btn:focus-visible::after {
+    transform: translateX(140%);
+  }
+
+  .ppsspp-dock .tool-btn:active,
+  .dock-hide-btn:active,
+  .dock-restore-btn:active,
+  .btn:active {
+    transform: translateY(1px) scale(0.96);
+    transition-duration: 0.06s;
+  }
+}
+
+.tool-btn-more {
+  anchor-name: --more-trigger;
+}
+
+.more-caret {
+  display: inline-block;
+  font-size: 0.72em;
+  line-height: 1;
+  opacity: 0.85;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tool-btn-more[aria-expanded="true"] {
+  background: rgb(57 155 224 / 0.32);
+  border-color: rgb(132 204 255 / 0.8);
+}
+
+.tool-btn-more[aria-expanded="true"] .more-caret {
+  transform: rotate(180deg);
+}
+
+.new-dot {
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 999px;
+  background: #7dd3fc;
+  box-shadow: 0 0 8px rgb(125 211 252 / 0.9);
+  flex: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .new-dot {
+    animation: status-dot-pulse 2s ease-in-out infinite;
+  }
+
+  .tool-btn-accent {
+    animation: accent-breathe 4.4s ease-in-out infinite;
+  }
 }
 
 .btn:focus-visible,
@@ -241,17 +344,109 @@ select:focus-visible {
   to { --dock-fade-end: 0px; }
 }
 
+@keyframes dock-wave-glide {
+  from { transform: translateX(-35%); }
+  to { transform: translateX(35%); }
+}
+
+@keyframes dock-beam-slide {
+  from { transform: translateX(-60%); }
+  to { transform: translateX(160%); }
+}
+
+@keyframes status-dot-pulse {
+  0%, 100% { opacity: 0.7; transform: scale(0.95); }
+  50% { opacity: 1; transform: scale(1.18); }
+}
+
+@keyframes accent-breathe {
+  0%, 100% { box-shadow: 0 0 0 rgb(57 155 224 / 0); }
+  50% { box-shadow: 0 0 12px rgb(57 155 224 / 0.34); }
+}
+
+@keyframes dock-sync-glow {
+  0% { box-shadow: inset 0 -2px 0 var(--accent-strong), 0 -8px 24px rgb(0 0 0 / 0.45); }
+  45% { box-shadow: inset 0 -2px 0 #7dd3fc, 0 -6px 26px rgb(57 155 224 / 0.45); }
+  100% { box-shadow: inset 0 -2px 0 var(--accent-strong), 0 -8px 24px rgb(0 0 0 / 0.45); }
+}
+
 .ppsspp-dock {
   position: absolute;
   inset-block-end: 0;
   inset-inline: 0;
   z-index: 8;
+  display: block;
+  overflow: hidden;
+  opacity: 1;
   background: linear-gradient(to top, rgb(8 16 29 / 0.94), rgb(16 30 50 / 0.82));
   backdrop-filter: blur(10px);
   border-block-start: 1px solid rgb(255 255 255 / 0.14);
   box-shadow:
     inset 0 -2px 0 var(--accent-strong),
     0 -8px 24px rgb(0 0 0 / 0.45);
+  transition:
+    display 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    translate 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ppsspp-dock {
+    translate: 0 0;
+  }
+
+  .ppsspp-dock::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline: -35%;
+    background: radial-gradient(50% 140% at 50% 100%, rgb(57 155 224 / 0.2), transparent 72%);
+    animation: dock-wave-glide 9s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .ppsspp-dock::after {
+    content: "";
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    inline-size: 38%;
+    block-size: 2px;
+    background: linear-gradient(to right, transparent, rgb(125 211 252 / 0.9), transparent);
+    animation: dock-beam-slide 5.4s linear infinite;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .ppsspp-dock.dock-sync-flash {
+    animation: dock-sync-glow 0.75s ease-out;
+  }
+}
+
+@starting-style {
+  .ppsspp-dock {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @starting-style {
+    .ppsspp-dock {
+      translate: 0 22px;
+    }
+  }
+}
+
+.ppsspp-dock:where([hidden], [data-closing]) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ppsspp-dock:where([hidden], [data-closing]) {
+    translate: 0 22px;
+  }
 }
 
 .ppsspp-dock[hidden] {
@@ -259,6 +454,8 @@ select:focus-visible {
 }
 
 .dock-progress {
+  position: relative;
+  z-index: 2;
   appearance: none;
   display: block;
   inline-size: 100%;
@@ -284,6 +481,8 @@ select:focus-visible {
 }
 
 .dock-row {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 0.45rem;
@@ -293,6 +492,8 @@ select:focus-visible {
 
 .dock-hide-btn,
 .dock-restore-btn {
+  position: relative;
+  overflow: hidden;
   appearance: none;
   flex: none;
   display: inline-flex;
@@ -310,7 +511,15 @@ select:focus-visible {
   padding: 0.32rem 0.65rem;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.14s ease, border-color 0.14s ease, opacity 0.18s ease, box-shadow 0.14s ease;
+  transition:
+    display 0.22s ease,
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    opacity 0.22s ease,
+    translate 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.16s ease;
+  transition-behavior: allow-discrete;
 }
 
 .dock-hide-btn:hover,
@@ -328,8 +537,34 @@ select:focus-visible {
   inset-block-end: 0.55rem;
   inset-inline-start: 0.65rem;
   z-index: 8;
-  opacity: 0.55;
+  opacity: 0.62;
   backdrop-filter: blur(8px);
+}
+
+@starting-style {
+  .dock-restore-btn {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dock-restore-btn {
+    translate: 0 0;
+  }
+
+  @starting-style {
+    .dock-restore-btn {
+      translate: 0 6px;
+    }
+  }
+
+  .dock-restore-btn:where([hidden], [data-closing]) {
+    translate: 0 6px;
+  }
+}
+
+.dock-restore-btn:where([hidden], [data-closing]) {
+  opacity: 0;
 }
 
 .dock-restore-btn:hover,
@@ -339,6 +574,185 @@ select:focus-visible {
 
 .dock-restore-btn[hidden] {
   display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ppsspp-dock,
+  .dock-restore-btn {
+    transition-duration: 0.1s;
+  }
+}
+
+/* Anchored More Popover & Top-Layer Animations */
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+.more-popover {
+  padding: 0.45rem;
+  min-inline-size: min(275px, calc(100dvw - 1.5rem));
+  border: 1px solid rgb(132 204 255 / 0.35);
+  border-radius: var(--radius);
+  background: rgb(12 22 38 / 0.94);
+  backdrop-filter: blur(14px);
+  color: var(--text);
+  box-shadow: 0 18px 44px rgb(0 0 0 / 0.72), 0 0 22px rgb(57 155 224 / 0.2);
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.22s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .more-popover {
+    transform: translateY(10px) scale(0.96);
+    transform-origin: bottom center;
+  }
+}
+
+.more-popover:is(:popover-open, .\:popover-open):where(:not([data-closing])) {
+  display: block;
+  opacity: 1;
+}
+
+@starting-style {
+  .more-popover:is(:popover-open, .\:popover-open):where(:not([data-closing])) {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .more-popover:is(:popover-open, .\:popover-open):where(:not([data-closing])) {
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    .more-popover:is(:popover-open, .\:popover-open):where(:not([data-closing])) {
+      transform: translateY(10px) scale(0.96);
+    }
+  }
+}
+
+@supports (position-area: block-start) {
+  .more-popover {
+    inset: auto;
+    margin: 0;
+    margin-block-end: 0.48rem;
+    position-anchor: --more-trigger;
+    position-area: block-start span-inline-end;
+    position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-start) {
+  .more-popover {
+    position: fixed;
+    inset: auto auto calc(var(--dock-height) + 0.55rem) 1rem;
+    margin: 0;
+  }
+}
+
+.more-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.3rem 0.5rem 0.42rem;
+  margin-bottom: 0.25rem;
+  border-bottom: 1.5px solid var(--accent-strong);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #cfe4fa;
+  letter-spacing: 0.02em;
+}
+
+.more-version-tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.more-popover-list {
+  display: grid;
+  gap: 0.28rem;
+}
+
+.more-item {
+  appearance: none;
+  display: grid;
+  gap: 0.12rem;
+  inline-size: 100%;
+  text-align: left;
+  padding: 0.52rem 0.65rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: rgb(22 39 62 / 0.72);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.more-item:hover,
+.more-item:focus-visible {
+  background: rgb(43 114 176 / 0.52);
+  border-color: rgb(125 211 252 / 0.65);
+  outline: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .more-item:hover {
+    transform: translateX(2px);
+  }
+}
+
+.more-item-warn {
+  background: rgb(110 30 38 / 0.45);
+  border-color: rgb(248 113 113 / 0.35);
+}
+
+.more-item-warn:hover,
+.more-item-warn:focus-visible {
+  background: rgb(175 42 50 / 0.65);
+  border-color: rgb(252 165 165 / 0.75);
+}
+
+.more-item-highlight {
+  background: linear-gradient(135deg, rgb(28 66 105 / 0.85), rgb(22 42 68 / 0.9));
+  border-color: rgb(57 155 224 / 0.55);
+}
+
+.more-item-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.more-item-desc {
+  font-size: 0.71rem;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.more-sep {
+  block-size: 1px;
+  background: rgb(255 255 255 / 0.12);
+  margin-block: 0.15rem;
+}
+
+.update-pill {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 0.08rem 0.38rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #07131e;
 }
 
 .dock-scroller-wrap {
@@ -838,7 +1252,7 @@ progress.styled-progress::-moz-progress-bar {
   pointer-events: none;
 }
 
-/* Native <dialog> Modals */
+/* Native <dialog> Modals + Top-Layer Animations */
 dialog.modal-dialog {
   inline-size: min(620px, calc(100dvw - 2rem));
   max-block-size: calc(100dvh - 2rem);
@@ -849,6 +1263,39 @@ dialog.modal-dialog {
   backdrop-filter: blur(12px);
   color: var(--text);
   box-shadow: 0 24px 64px rgb(0 0 0 / 0.75);
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.modal-dialog {
+    transform: translateY(12px) scale(0.97);
+  }
+}
+
+dialog.modal-dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog.modal-dialog[open]:where(:not([data-closing])) {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.modal-dialog[open]:where(:not([data-closing])) {
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    dialog.modal-dialog[open]:where(:not([data-closing])) {
+      transform: translateY(12px) scale(0.97);
+    }
+  }
 }
 
 dialog.modal-dialog.modal-wide {
@@ -859,11 +1306,106 @@ dialog:modal {
   overscroll-behavior: contain;
 }
 
-dialog::backdrop {
-  background: rgb(0 0 0 / 0.65);
+dialog.modal-dialog::backdrop {
+  background: rgb(0 0 0 / 0);
   backdrop-filter: blur(2px);
   overflow: hidden;
   overscroll-behavior: contain;
+  transition-property: background-color, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog.modal-dialog[open]:where(:not([data-closing]))::backdrop {
+  background: rgb(0 0 0 / 0.65);
+}
+
+@starting-style {
+  dialog.modal-dialog[open]:where(:not([data-closing]))::backdrop {
+    background: rgb(0 0 0 / 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.modal-dialog,
+  dialog.modal-dialog::backdrop,
+  .more-popover {
+    transition-duration: 0.1s;
+  }
+}
+
+/* Update Logs Modal Styling */
+.update-hero-header {
+  background: linear-gradient(120deg, rgb(18 42 74 / 0.92), rgb(14 25 41 / 0.95));
+  border-bottom: 2px solid var(--accent-strong);
+}
+
+.update-hero-copy {
+  display: grid;
+  gap: 0.12rem;
+}
+
+.update-hero-kicker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+}
+
+.update-card {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+
+.update-card-featured {
+  border-color: rgb(57 155 224 / 0.55);
+  background: linear-gradient(160deg, rgb(22 45 76 / 0.88), rgb(16 30 50 / 0.92));
+}
+
+.update-card h2,
+.update-card h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  color: #eaf4ff;
+}
+
+.update-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.update-list li {
+  display: grid;
+  gap: 0.15rem;
+  padding-inline-start: 0.7rem;
+  border-inline-start: 2px solid var(--accent);
+}
+
+.update-list li strong {
+  font-size: 0.85rem;
+  color: #f0f6fc;
+}
+
+.update-list li span {
+  font-size: 0.79rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.update-list-compact li {
+  display: block;
+  font-size: 0.79rem;
+  color: var(--text-muted);
+  border-inline-start-color: rgb(255 255 255 / 0.25);
 }
 
 .dialog-header {

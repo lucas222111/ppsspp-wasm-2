@@ -61,6 +61,7 @@ const el = {
   inputFirmware: document.getElementById('input-firmware'),
   memstickDialog: document.getElementById('memstick-dialog'),
   controlsDialog: document.getElementById('controls-dialog'),
+  updateLogsDialog: document.getElementById('update-logs-dialog'),
   libraryDrawer: document.getElementById('library-drawer'),
   toggleLibraryBtn: document.getElementById('toggle-library-btn'),
   drawerCloseBtn: document.getElementById('drawer-close'),
@@ -95,6 +96,9 @@ const el = {
   dockScrollerWrap: document.getElementById('dock-scroller-wrap'),
   btnHideDock: document.getElementById('btn-hide-dock'),
   btnShowDock: document.getElementById('btn-show-dock'),
+  btnMoreMenu: document.getElementById('btn-more-menu'),
+  moreMenuPopover: document.getElementById('more-menu-popover'),
+  btnUpdateLogs: document.getElementById('btn-update-logs'),
 };
 
 const state = {
@@ -206,6 +210,97 @@ function installDialogFallbacks() {
       if (target && typeof target.showModal === 'function') target.showModal();
     });
   }
+  if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    document.addEventListener('click', (e) => {
+      const trigger = e.target.closest('button[popovertarget]');
+      if (trigger) {
+        const target = document.getElementById(trigger.getAttribute('popovertarget'));
+        target?.classList.toggle(':popover-open');
+        return;
+      }
+      if (!e.target.closest('[popover]')) {
+        document.querySelectorAll('[popover].\\:popover-open').forEach((p) => {
+          p.classList.remove(':popover-open');
+        });
+      }
+    });
+  }
+}
+
+let supportsDisplayTransition;
+function canTransitionDisplay() {
+  if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+  if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+    supportsDisplayTransition = false;
+    return false;
+  }
+  const probe = document.createElement('div');
+  probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+  document.body.appendChild(probe);
+  getComputedStyle(probe).display;
+  probe.style.display = 'none';
+  supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+  probe.remove();
+  return supportsDisplayTransition;
+}
+
+function supportsTopLayerExit() {
+  return Boolean(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay());
+}
+
+async function closeTopLayerDialog(dialog) {
+  if (!dialog?.open) return;
+  if (!supportsTopLayerExit()) {
+    dialog.setAttribute('data-closing', '');
+    const animations = dialog.getAnimations?.({ subtree: true }) || [];
+    if (animations.length > 0) {
+      await Promise.race([
+        Promise.allSettled(animations.map((a) => a.finished)),
+        new Promise((r) => setTimeout(r, 450)),
+      ]);
+    }
+    if (!dialog.hasAttribute('data-closing')) return;
+    dialog.removeAttribute('data-closing');
+  }
+  dialog.close();
+}
+
+async function hideAnimatedElement(node) {
+  if (!node || node.hidden) return;
+  if (canTransitionDisplay()) {
+    node.hidden = true;
+    return;
+  }
+  node.setAttribute('data-closing', '');
+  const animations = node.getAnimations?.() || [];
+  if (animations.length > 0) {
+    await Promise.race([
+      Promise.allSettled(animations.map((a) => a.finished)),
+      new Promise((r) => setTimeout(r, 450)),
+    ]);
+  }
+  if (node.hasAttribute('data-closing')) {
+    node.removeAttribute('data-closing');
+    node.hidden = true;
+  }
+}
+
+function showAnimatedElement(node) {
+  if (!node) return;
+  node.removeAttribute('data-closing');
+  node.hidden = false;
+}
+
+function closeMorePopover() {
+  const pop = el.moreMenuPopover;
+  if (!pop) return;
+  if (typeof pop.hidePopover === 'function') {
+    try {
+      if (pop.matches(':popover-open')) pop.hidePopover();
+    } catch {}
+  } else {
+    pop.classList.remove(':popover-open');
+  }
 }
 
 function setupToolbarNavigation() {
@@ -246,18 +341,41 @@ function setupBottomDock(focusCanvas) {
   if (!dock || !toolbar || !hideBtn || !showBtn) return;
 
   const setDockCollapsed = (collapsed) => {
-    dock.hidden = collapsed;
-    showBtn.hidden = !collapsed;
+    if (collapsed) {
+      closeMorePopover();
+      hideAnimatedElement(dock);
+      showAnimatedElement(showBtn);
+      focusCanvas();
+    } else {
+      hideAnimatedElement(showBtn);
+      showAnimatedElement(dock);
+    }
     el.stageContainer.classList.toggle('dock-collapsed', collapsed);
     hideBtn.setAttribute('aria-expanded', String(!collapsed));
     showBtn.setAttribute('aria-expanded', String(!collapsed));
-    if (collapsed) {
-      focusCanvas();
-    }
   };
 
   hideBtn.addEventListener('click', () => setDockCollapsed(true));
   showBtn.addEventListener('click', () => setDockCollapsed(false));
+
+  if (el.moreMenuPopover) {
+    el.moreMenuPopover.addEventListener('toggle', (e) => {
+      if (e.newState === 'open') {
+        el.btnMoreMenu?.setAttribute('aria-expanded', 'true');
+      } else {
+        el.btnMoreMenu?.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  for (const dlg of document.querySelectorAll('dialog.modal-dialog:not(#import-choice-dialog)')) {
+    dlg.addEventListener('cancel', (e) => {
+      if (e.cancelable && !supportsTopLayerExit()) {
+        e.preventDefault();
+        closeTopLayerDialog(dlg);
+      }
+    });
+  }
 
   toolbar.addEventListener('wheel', (e) => {
     if (toolbar.scrollWidth <= toolbar.clientWidth) return;
@@ -1204,7 +1322,9 @@ function startStatusPolling() {
       if (prevHasXmb !== state.hasXmb) {
         renderGameLists();
       }
-      el.btnXmb.textContent = state.hasXmb ? `XMB ${state.xmbVersion || ''}`.trim() : 'XMB';
+      el.btnXmb.textContent = state.hasXmb
+        ? (state.xmbVersion ? `PSP Home (XMB ${state.xmbVersion})` : 'PSP Home (XMB)')
+        : 'PSP Home (XMB)';
       el.btnXmb.classList.toggle('xmb-ready', state.hasXmb);
 
       el.btnPause.setAttribute('aria-pressed', String(state.paused));
@@ -1604,7 +1724,13 @@ function wireEvents() {
     ccallSafe('PPSSPP_ResetGame', null, [], []);
     focusCanvas();
   });
-  el.btnHardReset.addEventListener('click', () => performHardReset(false));
+  el.btnHardReset.addEventListener('click', () => {
+    closeMorePopover();
+    performHardReset(false);
+  });
+  el.btnUpdateLogs?.addEventListener('click', () => {
+    closeMorePopover();
+  });
   el.btnStop.addEventListener('click', () => {
     if (state.aborted || state.exited || !state.runtimeReady) {
       performHardReset(false);
@@ -1682,7 +1808,11 @@ function wireEvents() {
     }
   });
   el.btnSyncMemstick.addEventListener('click', () => {
+    closeMorePopover();
     persistMemstickToOPFS({ force: true });
+    el.ppssppDock?.classList.remove('dock-sync-flash');
+    void el.ppssppDock?.offsetWidth;
+    el.ppssppDock?.classList.add('dock-sync-flash');
     focusCanvas();
   });
   el.btnFullscreen.addEventListener('click', async () => {

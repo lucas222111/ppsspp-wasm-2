@@ -81,13 +81,15 @@
 
           <div class="dock-scroller-wrap" id="dock-scroller-wrap">
             <div class="emulator-toolbar dock-scroller" id="emulator-toolbar" role="toolbar" aria-label="Emulator controls" aria-controls="canvas">
-              <div class="toolbar-group" role="group" aria-label="System and recovery">
-                <button type="button" id="btn-xmb" class="tool-btn tool-btn-xmb" tabindex="0" title="Launch PSP System Menu (XMB)">XMB</button>
-                <button type="button" id="btn-hard-reset" class="tool-btn tool-btn-warn" tabindex="-1" title="Reboot the WASM core even if a game crashed or froze">Hard Reset</button>
-                <button type="button" id="quick-import-game-btn" class="tool-btn tool-btn-accent" tabindex="-1">+ Import</button>
+              <div class="toolbar-group toolbar-group-primary" role="group" aria-label="Primary actions">
+                <button type="button" id="quick-import-game-btn" class="tool-btn tool-btn-accent" tabindex="0">+ Import</button>
                 <button type="button" id="toggle-library-btn" class="tool-btn" tabindex="-1" aria-expanded="false" aria-controls="library-drawer">Library (<span id="library-count">0</span>)</button>
-                <button type="button" id="quick-import-file-btn" class="tool-btn" tabindex="-1">Import Files</button>
-                <button type="button" id="open-memstick-btn" class="tool-btn" tabindex="-1" command="show-modal" commandfor="memstick-dialog">Memory Stick</button>
+                <button type="button" id="btn-xmb" class="tool-btn tool-btn-xmb" tabindex="-1" title="Launch PSP Home / System Menu (XMB)">PSP Home (XMB)</button>
+                <button type="button" id="btn-more-menu" class="tool-btn tool-btn-more" popovertarget="more-menu-popover" tabindex="-1" title="Hard Reset, Sync Saves, and Update Logs">
+                  <span>More</span>
+                  <span class="more-caret" aria-hidden="true">▴</span>
+                  <span class="new-dot" aria-hidden="true"></span>
+                </button>
               </div>
               <div class="toolbar-sep" role="separator" aria-orientation="vertical"></div>
               <div class="toolbar-group" role="group" aria-label="Playback">
@@ -110,8 +112,9 @@
               </div>
               <div class="toolbar-sep" role="separator" aria-orientation="vertical"></div>
               <div class="toolbar-group" role="group" aria-label="Display and tools">
+                <button type="button" id="quick-import-file-btn" class="tool-btn" tabindex="-1">Import Files</button>
+                <button type="button" id="open-memstick-btn" class="tool-btn" tabindex="-1" command="show-modal" commandfor="memstick-dialog">Memory Stick</button>
                 <button type="button" id="btn-touch-pad" class="tool-btn" aria-pressed="false" tabindex="-1">Touch Pad</button>
-                <button type="button" id="btn-sync-memstick" class="tool-btn" tabindex="-1">Sync Saves</button>
                 <button type="button" id="btn-screenshot" class="tool-btn" tabindex="-1">Screenshot</button>
                 <button type="button" id="btn-fullscreen" class="tool-btn" aria-pressed="false" tabindex="-1">Fullscreen</button>
                 <button type="button" id="open-controls-btn" class="tool-btn" tabindex="-1" command="show-modal" commandfor="controls-dialog">Controls</button>
@@ -129,6 +132,32 @@
             <span id="fps-badge" class="badge badge-mono" hidden>0 FPS</span>
             <span id="status-badge" class="badge badge-neutral">Booting…</span>
           </div>
+        </div>
+      </div>
+
+      <!-- More Actions Popover tethered to the More button -->
+      <div id="more-menu-popover" popover="auto" class="more-popover" aria-label="More emulator actions and update logs">
+        <div class="more-popover-header">
+          <span>More Options</span>
+          <span class="more-version-tag">v1.20.4 WASM</span>
+        </div>
+        <div class="more-popover-list">
+          <button type="button" id="btn-sync-memstick" class="more-item">
+            <span class="more-item-title">Sync Saves</span>
+            <span class="more-item-desc">Flush saves &amp; config to persistent browser storage</span>
+          </button>
+          <button type="button" id="btn-hard-reset" class="more-item more-item-warn" title="Reboot the WASM core even if a game crashed or froze">
+            <span class="more-item-title">Hard Reset</span>
+            <span class="more-item-desc">Reboot the WASM runtime if a game freezes</span>
+          </button>
+          <div class="more-sep" aria-hidden="true"></div>
+          <button type="button" id="btn-update-logs" class="more-item more-item-highlight" command="show-modal" commandfor="update-logs-dialog">
+            <span class="more-item-title">
+              Update Logs
+              <span class="update-pill">NEW</span>
+            </span>
+            <span class="more-item-desc">The Animation Update! — See what's new</span>
+          </button>
         </div>
       </div>
 
@@ -344,6 +373,51 @@
       </div>
     </div>
     <input type="file" id="input-firmware" accept=".pbp" hidden>
+  </dialog>
+
+  <!-- Update Logs Modal -->
+  <dialog id="update-logs-dialog" class="modal-dialog update-logs-dialog" closedby="any" aria-labelledby="update-logs-title">
+    <div class="dialog-header update-hero-header">
+      <div class="update-hero-copy">
+        <span class="update-hero-kicker">Update Logs</span>
+        <h1 id="update-logs-title">The Animation Update!</h1>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="btn btn-sm" autofocus aria-label="Close update logs dialog">Close</button>
+      </form>
+    </div>
+    <div class="dialog-body update-logs-body">
+      <section class="update-card update-card-featured">
+        <h2>The Animation Update!</h2>
+        <p class="drop-hint">A refreshed fullscreen PPSSPP bottom bar with smooth motion, streamlined primary actions, and a new More menu.</p>
+        <ul class="update-list">
+          <li>
+            <strong>Animated Bottom Bar &amp; PSP Wave Motion</strong>
+            <span>Added a gliding cyan PSP wave shimmer along the dock, flowing bottom accent beam, hover lift &amp; light sweep across buttons, press squish feedback, live pulsing status indicator, and smooth slide/fade Hide &amp; Show transitions.</span>
+          </li>
+          <li>
+            <strong>Up-Front Primary Essentials</strong>
+            <span>Kept <strong>+ Import</strong>, <strong>Library</strong>, and <strong>PSP Home (XMB)</strong> right at the front of the bottom bar next to <strong>Hide</strong>, with gameplay &amp; display controls scrolling smoothly alongside.</span>
+          </li>
+          <li>
+            <strong>New <code>More</code> Popover Menu</strong>
+            <span>Tucked <strong>Hard Reset</strong>, <strong>Sync Saves</strong>, and <strong>Update Logs</strong> neatly into a tethered popup menu anchored cleanly above the bottom bar.</span>
+          </li>
+          <li>
+            <strong>Smooth Popover &amp; Modal Transitions</strong>
+            <span>Popovers, dialogs, and backdrops animate smoothly in and out of the top layer while automatically respecting reduced-motion preferences.</span>
+          </li>
+        </ul>
+      </section>
+      <section class="update-card">
+        <h3>Previously in PPSSPP Web WASM</h3>
+        <ul class="update-list update-list-compact">
+          <li><strong>Fullscreen Integrated UI</strong> — 100vw × 100dvh viewport with collapsible scrolling control bar and PPSSPP dark-navy glass theme.</li>
+          <li><strong>Three-Mode Game &amp; Firmware Import</strong> — Boot instantly, install to PPSSPP Games, or install directly into Sony PSP XMB paths (<code>ms0:/PSP/GAME</code> &amp; <code>ms0:/ISO</code>).</li>
+          <li><strong>OPFS Memory Stick &amp; Crash Recovery</strong> — Persistent browser saves/savestates, frame pacing &amp; <code>Tab</code>/<code>`</code> speed keybinds, and freeze recovery controls.</li>
+        </ul>
+      </section>
+    </div>
   </dialog>
   </main>
 
